@@ -7,7 +7,7 @@
 
 package com.volytrafly.rusher.hud;
 
-import com.volytrafly.rusher.module.VolytraFlyModule;
+import com.volytrafly.rusher.flight.VolytraFly;
 import net.minecraft.world.entity.Entity;
 import org.rusherhack.client.api.feature.hud.HudElement;
 import org.rusherhack.client.api.render.IRenderer2D;
@@ -60,7 +60,7 @@ public class SpeedometerHud extends HudElement {
 		}
 		double px = entity.getX();
 		double pz = entity.getZ();
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		if (module != null) {
 			int corrections = module.getPositionCorrections();
 			if (corrections != lastCorrections) {
@@ -82,7 +82,7 @@ public class SpeedometerHud extends HudElement {
 
 	@Override
 	public void renderContent(RenderContext context, double mouseX, double mouseY) {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		boolean live = module != null && module.isToggled() && module.speedometer.getValue();
 		crt.update(live);
 		if (!crt.visible()) {
@@ -183,7 +183,7 @@ public class SpeedometerHud extends HudElement {
 
 	@Override
 	public double getWidth() {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		double scale = module != null ? module.speedometerScale.getValue() : 2.0;
 		return BASE_SIZE * scale;
 	}

@@ -7,7 +7,7 @@
 
 package com.volytrafly.rusher.hud;
 
-import com.volytrafly.rusher.module.VolytraFlyModule;
+import com.volytrafly.rusher.flight.VolytraFly;
 
 /**
  * Holds the HUD elements the module turns on. Meteor registers these through its
@@ -19,22 +19,25 @@ public final class VolytraHuds {
 	public static ElytraFuelHud fuel;
 	public static ModeLightsHud lights;
 	public static VolytraAssistantHud assistant;
+	public static AutonavProgressHud progress;
 
 	private VolytraHuds() {}
 
-	public static void bind(SpeedometerHud speedometer, ElytraFuelHud fuel, ModeLightsHud lights, VolytraAssistantHud assistant) {
+	public static void bind(SpeedometerHud speedometer, ElytraFuelHud fuel, ModeLightsHud lights, VolytraAssistantHud assistant, AutonavProgressHud progress) {
 		VolytraHuds.speedometer = speedometer;
 		VolytraHuds.fuel = fuel;
 		VolytraHuds.lights = lights;
 		VolytraHuds.assistant = assistant;
+		VolytraHuds.progress = progress;
 	}
 
 	/** Turns a visual's element on when its setting is on. Power-off is handled by the element. */
-	public static void sync(VolytraFlyModule module) {
+	public static void sync(VolytraFly module) {
 		if (module == null || !module.isToggled()) return;
 		if (speedometer != null && module.speedometer.getValue()) speedometer.setToggled(true);
 		if (fuel != null && module.fuelGauge.getValue()) fuel.setToggled(true);
 		if (lights != null && module.modeLights.getValue()) lights.setToggled(true);
 		if (assistant != null && module.volytraAssistant.getValue()) assistant.setToggled(true);
+		if (progress != null && module.navProgress.getValue()) progress.setToggled(true);
 	}
 }

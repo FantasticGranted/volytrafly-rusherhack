@@ -12,7 +12,7 @@
 
 package com.volytrafly.rusher.hud;
 
-import com.volytrafly.rusher.module.VolytraFlyModule;
+import com.volytrafly.rusher.flight.VolytraFly;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -46,9 +46,9 @@ public final class FutureSightVisual implements Globals {
 	private final Map<UUID, Vec3> previous = new HashMap<>();
 	private final CrtState crt = new CrtState();
 
-	public void tick(VolytraFlyModule module) {
+	public void tick(VolytraFly module) {
 		ClientLevel world = mc.level;
-		boolean live = module != null && module.isToggled() && module.futureSight.getValue();
+		boolean live = module != null && module.isToggled() && module.futureSight.getValue() != com.volytrafly.rusher.flight.FutureSightMode.Off;
 		crt.update(live);
 		if (world == null || !(live || crt.visible())) {
 			velocity.clear();
@@ -67,15 +67,19 @@ public final class FutureSightVisual implements Globals {
 			Vec3 smoothed = velocity.compute(id, (key, prior) -> prior == null
 				? moved
 				: prior.scale(1 - VELOCITY_SMOOTHING).add(moved.scale(VELOCITY_SMOOTHING)));
-			predictedOffset.put(id, predictOffset(world, player, smoothed));
+			predictedOffset.put(id, predictOffset(world, mc.player, player, smoothed));
 		}
 		velocity.keySet().retainAll(present);
 		predictedOffset.keySet().retainAll(present);
 		previous.keySet().retainAll(present);
 	}
 
-	private Vec3 predictOffset(ClientLevel world, Player player, Vec3 perTick) {
-		boolean falling = !player.onGround() && !VolytraFlyModule.gliding(player) && !player.isInWater()
+	// 0.1.3 only simulates the fall for players within 64 blocks
+	private static final double COLLISION_RANGE = 64.0;
+
+	private Vec3 predictOffset(ClientLevel world, Player self, Player player, Vec3 perTick) {
+		boolean nearby = self != null && self.distanceToSqr(player) <= COLLISION_RANGE * COLLISION_RANGE;
+		boolean falling = nearby && !player.onGround() && !player.isFallFlying() && !player.isInWater()
 			&& !player.isInLava() && !player.onClimbable() && !player.isNoGravity();
 		if (!falling) return perTick.scale(LOOKAHEAD_TICKS);
 
@@ -98,9 +102,9 @@ public final class FutureSightVisual implements Globals {
 		return new Vec3(dx, dy, dz);
 	}
 
-	public void render(EventRender3D event, VolytraFlyModule module) {
+	public void render(EventRender3D event, VolytraFly module) {
 		if (module == null || mc.player == null || mc.level == null) return;
-		boolean live = module.isToggled() && module.futureSight.getValue();
+		boolean live = module.isToggled() && module.futureSight.getValue() != com.volytrafly.rusher.flight.FutureSightMode.Off;
 		crt.update(live);
 		if (!crt.visible()) return;
 
@@ -118,7 +122,7 @@ public final class FutureSightVisual implements Globals {
 		renderer.setDepthTest(false);
 		for (Player player : mc.level.players()) {
 			if (player == mc.player) continue;
-			if (module.futureSightIgnoreFriends.getValue() && RusherHackAPI.getRelationManager().isFriend(player)) continue;
+			if (module.futureSight.getValue() == com.volytrafly.rusher.flight.FutureSightMode.IgnoreFriends && RusherHackAPI.getRelationManager().isFriend(player)) continue;
 			if (mc.player.position().distanceToSqr(player.position()) > rangeSq) continue;
 
 			double partial = event.getPartialTicks();

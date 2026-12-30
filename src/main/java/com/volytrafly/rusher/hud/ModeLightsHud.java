@@ -7,7 +7,7 @@
 
 package com.volytrafly.rusher.hud;
 
-import com.volytrafly.rusher.module.VolytraFlyModule;
+import com.volytrafly.rusher.flight.VolytraFly;
 import org.rusherhack.client.api.feature.hud.HudElement;
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.RenderContext;
@@ -16,11 +16,12 @@ import org.rusherhack.client.api.render.font.IFontRenderer;
 import java.awt.Color;
 
 /**
- * Lights for Mapping, Building, Bypass, Avoidance, Anti Slam, Autopilot, and Highway Mode.
+ * Lights for the ten 0.1.3 modes: Mapping, Building, Bypass, Endless Elytra, Avoidance,
+ * Anti Slam, Autopilot, Autohighway, Autonav, and Overdrive.
  */
 public class ModeLightsHud extends HudElement {
 	private static final int MAX_ROWS = 5;
-	private static final String[] LABELS = {"Mapping", "Building", "Bypass", "Avoidance", "Anti Slam", "Autopilot", "Highway Mode"};
+	private static final String[] LABELS = {"Mapping", "Building", "Bypass", "Endless Elytra", "Avoidance", "Anti Slam", "Autopilot", "Autohighway", "Autonav", "Overdrive"};
 	private final CrtState crt = new CrtState();
 
 	public ModeLightsHud() {
@@ -34,7 +35,7 @@ public class ModeLightsHud extends HudElement {
 
 	@Override
 	public void renderContent(RenderContext context, double mouseX, double mouseY) {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		boolean live = module != null && module.isToggled() && module.modeLights.getValue();
 		crt.update(live);
 		if (!crt.visible()) {
@@ -87,22 +88,25 @@ public class ModeLightsHud extends HudElement {
 		setStartY(speedometer.getStartY() - getScaledHeight() - 6);
 	}
 
-	private static boolean[] states(VolytraFlyModule module, boolean live) {
-		if (module == null || !live) return new boolean[]{true, false, true, false, true, false, true};
+	private static boolean[] states(VolytraFly module, boolean live) {
+		if (module == null || !live) return new boolean[]{true, false, true, false, true, false, true, false, true, false};
 		return new boolean[]{
 			module.mappingMode.getValue(),
 			module.buildingMode.getValue(),
 			module.bypassMode.getValue(),
+			module.endlessElytra.getValue(),
 			module.playerAvoidance.getValue(),
 			module.antiSlam.getValue(),
 			module.autoPilot.getValue(),
-			module.highwayMode.getValue()
+			module.autohighway.getValue(),
+			module.autonav.getValue(),
+			module.overdrive.getValue()
 		};
 	}
 
 	@Override
 	public double getWidth() {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		double speedometerScale = module != null ? module.speedometerScale.getValue() : 2.0;
 		return Math.max(160, SpeedometerHud.DIAL_RADIUS * 2 * speedometerScale);
 	}

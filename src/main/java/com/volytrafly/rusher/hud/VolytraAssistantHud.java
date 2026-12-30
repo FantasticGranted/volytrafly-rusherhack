@@ -7,7 +7,7 @@
 
 package com.volytrafly.rusher.hud;
 
-import com.volytrafly.rusher.module.VolytraFlyModule;
+import com.volytrafly.rusher.flight.VolytraFly;
 import org.rusherhack.client.api.feature.hud.HudElement;
 import org.rusherhack.client.api.render.IRenderer2D;
 import org.rusherhack.client.api.render.RenderContext;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Speech box for {@link VolytraFlyModule#getAssistantText()}. The words, hold times,
+ * Speech box for {@link VolytraFly#getAssistantText()}. The words, hold times,
  * and sorry/happy sign-offs are produced by the module, same as the Meteor assistant.
  */
 public class VolytraAssistantHud extends HudElement {
@@ -43,7 +43,7 @@ public class VolytraAssistantHud extends HudElement {
 
 	@Override
 	public void renderContent(RenderContext context, double mouseX, double mouseY) {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		boolean live = module != null && module.isToggled() && module.volytraAssistant.getValue();
 		crt.update(live);
 		if (!crt.visible()) {
@@ -101,7 +101,7 @@ public class VolytraAssistantHud extends HudElement {
 		if (module != null && module.autoArrangeHud.getValue()) arrange(module);
 	}
 
-	private void arrange(VolytraFlyModule module) {
+	private void arrange(VolytraFly module) {
 		SpeedometerHud speedometer = VolytraHuds.speedometer;
 		if (speedometer == null || !speedometer.isToggled()) return;
 		double inset = SpeedometerHud.DIAL_INSET * (speedometer.getWidth() / SpeedometerHud.BASE_SIZE);
@@ -136,7 +136,7 @@ public class VolytraAssistantHud extends HudElement {
 
 	@Override
 	public double getWidth() {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		double speedometerScale = module != null ? module.speedometerScale.getValue() : 2.0;
 		return Math.max(180, SpeedometerHud.DIAL_RADIUS * 2 * speedometerScale);
 	}

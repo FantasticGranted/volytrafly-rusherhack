@@ -7,7 +7,7 @@
 
 package com.volytrafly.rusher.hud;
 
-import com.volytrafly.rusher.module.VolytraFlyModule;
+import com.volytrafly.rusher.flight.VolytraFly;
 import com.volytrafly.rusher.util.InventoryActions;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +40,7 @@ public class ElytraFuelHud extends HudElement {
 
 	@Override
 	public void renderContent(RenderContext context, double mouseX, double mouseY) {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		boolean live = module != null && module.isToggled() && module.fuelGauge.getValue();
 		crt.update(live);
 		if (!crt.visible()) {
@@ -86,7 +86,7 @@ public class ElytraFuelHud extends HudElement {
 		if (module != null && module.autoArrangeHud.getValue()) arrange(module, size);
 	}
 
-	private void arrange(VolytraFlyModule module, double size) {
+	private void arrange(VolytraFly module, double size) {
 		SpeedometerHud speedometer = VolytraHuds.speedometer;
 		if (speedometer == null || !speedometer.isToggled()) return;
 		setStartX(speedometer.getStartX() - size - 4);
@@ -102,7 +102,7 @@ public class ElytraFuelHud extends HudElement {
 
 	@Override
 	public double getWidth() {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		double scale = module != null ? module.fuelGaugeScale.getValue() : 1.25;
 		return BASE_SIZE * scale;
 	}

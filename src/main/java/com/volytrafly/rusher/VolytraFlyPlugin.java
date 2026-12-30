@@ -11,8 +11,10 @@ import com.volytrafly.rusher.hud.ElytraFuelHud;
 import com.volytrafly.rusher.hud.ModeLightsHud;
 import com.volytrafly.rusher.hud.SpeedometerHud;
 import com.volytrafly.rusher.hud.VolytraAssistantHud;
+import com.volytrafly.rusher.command.VolytraFlyCommand;
+import com.volytrafly.rusher.hud.AutonavProgressHud;
 import com.volytrafly.rusher.hud.VolytraHuds;
-import com.volytrafly.rusher.module.VolytraFlyModule;
+import com.volytrafly.rusher.flight.VolytraFly;
 import com.volytrafly.rusher.module.VolytraFlyRuntime;
 import org.rusherhack.client.api.RusherHackAPI;
 import org.rusherhack.client.api.plugin.Plugin;
@@ -29,19 +31,23 @@ public class VolytraFlyPlugin extends Plugin {
 	public void onLoad() {
 		this.getLogger().info("Initializing VolytraFly");
 
-		VolytraFlyModule module = new VolytraFlyModule();
+		VolytraFly module = new VolytraFly();
 		RusherHackAPI.getModuleManager().registerFeature(module);
 
 		SpeedometerHud speedometer = new SpeedometerHud();
 		ElytraFuelHud fuel = new ElytraFuelHud();
 		ModeLightsHud lights = new ModeLightsHud();
 		VolytraAssistantHud assistant = new VolytraAssistantHud();
-		VolytraHuds.bind(speedometer, fuel, lights, assistant);
+		AutonavProgressHud progress = new AutonavProgressHud();
+		VolytraHuds.bind(speedometer, fuel, lights, assistant, progress);
 
 		RusherHackAPI.getHudManager().registerFeature(speedometer);
 		RusherHackAPI.getHudManager().registerFeature(fuel);
 		RusherHackAPI.getHudManager().registerFeature(lights);
 		RusherHackAPI.getHudManager().registerFeature(assistant);
+		RusherHackAPI.getHudManager().registerFeature(progress);
+
+		RusherHackAPI.getCommandManager().registerFeature(new VolytraFlyCommand());
 
 		RusherHackAPI.getEventBus().subscribe(runtime);
 	}

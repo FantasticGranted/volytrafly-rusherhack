@@ -1,27 +1,33 @@
 # VolytraFly for RusherHack
 
-RusherHack plugin that ports [VolytraFly-Addon](https://github.com/Volizray/VolytraFly-Addon) 0.1.1 by Volizray. That addon is a Meteor Client module for maximising elytra flight. It is dedicated to the public domain under [CC0 1.0](LICENSE). This repository keeps that dedication and reimplements the module with RusherHack's plugin, module, setting, and event APIs. The Gradle layout follows [RusherDevelopment/example-plugin](https://github.com/RusherDevelopment/example-plugin). See [NOTICE](NOTICE) for the attribution notes carried over from the addon.
+RusherHack plugin that ports [VolytraFly-Addon](https://github.com/Volizray/VolytraFly-Addon) by Volizray. That addon is a Meteor Client module for maximising elytra flight. It is dedicated to the public domain under [CC0 1.0](LICENSE). This repository keeps that dedication and reimplements the module with RusherHack's plugin, module, setting, and event APIs. The Gradle layout follows [RusherDevelopment/example-plugin](https://github.com/RusherDevelopment/example-plugin). See [NOTICE](NOTICE) for the attribution notes carried over from the addon.
+
+Version 0.1.1 of this plugin was a port of VolytraFly-Addon 0.1.1. Version 0.1.3 brings it up to VolytraFly-Addon 0.1.3, using the addon's `1.21.11` branch (commit `fe793bd`, same 0.1.3 feature set as `main`).
+
+## What changed in 0.1.3
+
+- The flight code is now the addon's own 0.1.3 classes (`FlightPhysics`, `FlightAvoidance`, `FlightDurability`, `FlightRecovery`, `FlightAssistant`, `FlightAutonav`, `FlightAutohighway`, `FlightSchematic`, `FlightSurvey`, `FlightHighway`, `FlightBase`), with Meteor calls replaced by RusherHack ones. The old single-file `VolytraFlyModule` is gone.
+- New from 0.1.3: Endless Elytra, Autonav (typed coords, Xaero world map clicks, route planning, arrival), Schematic Targeting and Shulker Seek, Exploration, Autohighway (replaces the 0.1.1 Highway Mode), Overdrive, predictive player avoidance, avoidance of other entity types, and the Future Sight mode setting (Off / On / Ignore friends).
+- Removed upstream: the `acceleration-delay` setting (now a fixed one-tick delay) and the old highway intelligence setting.
+- New visuals: Autonav progress bar HUD, Autonav route line, Mapping Mode chunk outlines and Exploration shading. The mode switches HUD now shows the ten 0.1.3 modes.
+- RusherHack has no button setting, so the Autonav "Go" button is also available as the command `*volytrafly go` (or `*volytrafly go <x> <z>`). The Go keybind is ported as well.
 
 ## What was ported
 
-One movement module, `VolytraFly`, registered from `com.volytrafly.rusher.VolytraFlyPlugin`, plus four HUD elements (speedometer, elytra fuel gauge, mode switches, and the Volytra assistant). Future Sight is drawn from the same plugin listener during 3D render. The original addon has no custom mixins and no command; this plugin does not add either.
+One movement module, `VolytraFly`, registered from `com.volytrafly.rusher.VolytraFlyPlugin`, plus five HUD elements (speedometer, elytra fuel gauge, mode switches, the Volytra assistant, and Autonav progress) and one command. Future Sight, the Autonav route and the mapping visuals are drawn from the same plugin listener during 3D render. The original addon has no custom mixins; this plugin does not add any.
 
-Settings use the same names and groups as the Meteor module (General, Mapping, Building Mode, Bypass Mode, Player Avoidance, Landing, Inventory, Autopilot, Highway Mode, Visuals). Groups are `NullSetting` parents, which is how the RusherHack API nests settings. Mode keybinds are `BindSetting`s. Toggles listen for key and mouse presses while no screen is open.
+Settings use the same names and groups as the Meteor module (General, Mapping, Building Mode, Bypass Mode, Endless Elytra, Player Avoidance System, Landing, Inventory, Autopilot, Autohighway, Autonav, Overdrive, Visuals, Keybinds). Groups are `NullSetting` parents, which is how the RusherHack API nests settings. Mode keybinds are `BindSetting`s. Toggles listen for key and mouse presses while no screen is open.
 
 Flight behaviour follows the addon:
 
 - Plateau acceleration curve, including the 15-tick rewind after a position correction while gliding.
-- Rubberband speed cap (three qualifying corrections within three seconds, speed within 5% above the threshold, cap held for 10 seconds).
-- Bypass mode scales the player's real horizontal velocity with that same curve.
-- Mapping mode waits until chunks in radius are loaded, then resets the horizontal ramp.
-- Building mode eases to its minimum speed over five ticks.
-- Anti-slam samples a 3×3 footprint under the player. No-crash looks ahead. Unloaded chunks can block horizontal flight. Water can cancel flight and resend the start-fall-flying packet. Max height is optional. Fall multiplier clears upward vanilla velocity before the vertical keys add to it.
-- Auto takeoff after jump is held for eight ticks, then a jump and a start-fall-flying packet.
-- Insta-drop and the WaitForGround chest swap keep running after the module is turned off. RusherHack only delivers module events while the module is toggled, so those two, plus Future Sight, live on a listener the plugin subscribes for the whole session.
-- Highway mode snaps to the nearest axis or diagonal through the origin and pathfinds with a client-side parrot. Route repair uses the same detour radius and cell budget as the addon.
-- Player avoidance uses WASD octants without changing yaw, skips friends, and can sidestep players, wither skulls, arrows, and blocks. The vertical step still happens after three ticks of horizontal collision (the 0.1.1 addon removed the setting and left the behaviour).
-- Fireworks come from the offhand, otherwise a hotbar swap, on the configured delay. Elytra below the durability threshold are replaced from storage. Chest swap is an inventory click sequence: glider on the chest slot swaps toward chest armour, and the other way equips an elytra.
-- The assistant uses the original situation strings, hold times, and priority.
+- Rubberband speed cap.
+- Bypass mode, Mapping mode, Building mode, anti-slam, no-crash, unloaded-chunk blocking, water handling, max height and fall multiplier, as in the addon.
+- Auto takeoff.
+- Insta-drop and the WaitForGround chest swap keep running after the module is turned off. RusherHack only delivers module events while the module is toggled, so those two, plus the visuals, live on a listener the plugin subscribes for the whole session.
+- Autonav, Autohighway, schematic targeting, exploration and overdrive use the addon's own logic.
+- Player avoidance skips friends (RusherHack's relation manager) and can avoid other entity types.
+- Fireworks, elytra replacement and chest swap use inventory clicks through RusherHack's inventory utilities.
 
 ## Build
 
@@ -31,13 +37,22 @@ Java 21. From this directory:
 ./gradlew build
 ```
 
-The plugin jar is `build/libs/volytrafly-0.1.1.jar`. Install it the way other RusherHack plugins are installed: copy that jar into the client's `rusherhack/plugins` folder. The [rusherhack-plugins readme](https://github.com/RusherDevelopment/rusherhack-plugins?tab=readme-ov-file#installation) describes that folder.
+The plugin jar is `build/libs/volytrafly-0.1.3.jar`.
 
-`./gradlew runPlugin` is the template's client launch task. It refuses to start until `lib/rusherhack-loader.jar` is present, and that loader is not part of this repository. The jar above was produced with `./gradlew build`. The client was not launched from here, so packet timing and HUD drawing were not checked in-game.
+### Install
+
+From the [rusherhack-plugins readme](https://github.com/RusherDevelopment/rusherhack-plugins?tab=readme-ov-file#installation), which the example plugin README points to:
+
+1. Plugins only load in RusherHack developer mode. Add the JVM argument `-Drusherhack.enablePlugins=true` to the Minecraft launch.
+2. Create the folder `.minecraft/rusherhack/plugins/` if it does not exist.
+3. Put `volytrafly-0.1.3.jar` in that folder.
+4. Start the game. Plugins load on startup. `*reload` reloads regular plugins.
+
+`./gradlew runPlugin` is the template's client launch task. It refuses to start until `lib/rusherhack-loader.jar` is present, and that loader is not part of this repository. The jar above was produced with `./gradlew build`. The client was not launched from here, so flight behaviour, packet timing and HUD drawing were not checked in-game.
 
 ### Toolchain
 
-VolytraFly-Addon targets Minecraft 1.21.11. The example plugin targets 1.21.4, and that API snapshot does not match the 1.21.11 game classes this port compiles against. This project therefore uses:
+This project builds against Minecraft 1.21.11 and the `rusherhack-api` 1.21.11 snapshot.
 
 | | Example plugin | This port |
 | --- | --- | --- |
@@ -48,22 +63,21 @@ VolytraFly-Addon targets Minecraft 1.21.11. The example plugin targets 1.21.4, a
 | Fabric loader | 0.17.2 | 0.17.2 |
 | Java | 21 | 21 |
 
-Gradle 9 dropped `archivesBaseName`, so the jar name is set with `base.archivesName`. Mappings are Mojmap plus Parchment, same as the template. `updateAccessWidener` still copies `rusherhack.accesswidener` out of the API jar before launch configs are generated.
-
 ## Not one-to-one
 
 These pieces follow the addon's behaviour as far as the RusherHack API goes, and then stop:
 
-- **CRT phosphor.** Meteor's HUD renderer draws arbitrary triangles, and the original CRT effect is a triangle phosphor sink. `IRenderer2D` draws lines, circles, rectangles, rounded rectangles, and scanline rectangles. The dials are stroked arcs, the scanlines use the rectangle scanline call, and power-on / power-off follows the original timeline (0.25 s, line phase through 0.38, 1.25× speed on the way off).
-- **Future Sight projection.** The addon projects a screen-space ring with Meteor `NametagUtils`. This port draws a camera-facing ring in the world with `IRenderer3D` lines and depth test off. The prediction (smoothing 0.4, 20 ticks, gravity 0.08, drag 0.98, collision stepping) is the same math.
-- **HUD chrome.** RusherHack's HUD handler draws a background rectangle before `renderContent`. `shouldDrawBackground()` returning false does not stop that, so each element has a panel the Meteor HUD does not.
+- **Custom Meteor menu.** The addon's custom settings menu, panels, tabs, speed profile widgets and the `meteor-style`, `menu-width` and `recommended-font` settings are Meteor UI code. The same settings are shown in ordinary RusherHack setting groups. The Autonav Go button is replaced by the Go keybind and the `*volytrafly go` command.
+- **Autonav route and mapping visuals.** The addon projects these onto the screen with Meteor's 2D renderer and draws neon strips. This port draws the same route and chunk edges as lines, and the surveyed-chunk shading as flat quads, at the bottom of the world with RusherHack's 3D renderer. The CRT glow is not reproduced.
+- **CRT phosphor.** Meteor's HUD renderer draws arbitrary triangles, and the original CRT effect is a triangle phosphor sink. The dials are stroked arcs, the scanlines use the rectangle scanline call, and power-on / power-off follows the original timeline.
+- **Future Sight projection.** The addon projects a screen-space ring with Meteor `NametagUtils`. This port draws a camera-facing ring in the world with `IRenderer3D` lines and depth test off. The prediction math is the same, including the 0.1.3 rule that only players within 64 blocks get the falling simulation.
+- **HUD chrome.** RusherHack's HUD handler draws a background rectangle before `renderContent`, so each element has a panel the Meteor HUD does not.
 - **Per-string font scale.** `IFontRenderer.drawString` has no scale argument. Speedometer and fuel size come from the element width and height, multiplied by the module's scale settings.
-- **Default scale.** The addon computes the speedometer's default scale from the framebuffer height when the setting is created. The window may not exist then, so the defaults are the 1080p-equivalent constants from that function: speedometer `2.0`, fuel gauge `1.25`.
-- **Auto-arrange.** Elements are moved by their screen positions (fuel to the left of the dial, switches above it, assistant above the switches). Meteor anchors are not available.
-- **Flashback.** The addon hides its HUD while the Flashback replay mod (`com.moulberry.flashback`) is playing. That check is omitted. The HUD is shown while the module and the matching visual setting are on, then plays the power-off and turns the element off.
-- **Chest swap.** Meteor calls its own `ChestSwap` module. There is no equivalent hook here. The click sequence is local: hotbar swap onto chest slot 6 when the elytra is already on the hotbar, otherwise a pickup onto that slot, and the reverse when a chestplate should replace the glider.
-- **Movement event.** Meteor writes the player's movement vector for the tick. This port calls `EventMove.setMotion` in the same place and assumes RusherHack applies that vector the same way. That was not confirmed in a running client.
-- **Physical key state.** Whether a movement key is held is read through RusherHack's `IMixinKeyMapping`. If that mixin is not applied, the code uses `KeyMapping.isDown()`, which can disagree with a key the player is holding while a screen is closed.
-- **Highway pathfinder.** A client-side parrot supplies `BirdNavigation`, matching the addon. Whether that entity can query the current world the same way depends on the client; the build only proves the constructor and navigation calls compile on 1.21.11.
+- **Default scale.** The defaults are the 1080p-equivalent constants: speedometer `2.0`, fuel gauge `1.25`.
+- **Auto-arrange.** Elements are moved by their screen positions. Meteor anchors are not available.
+- **Flashback.** The addon hides its HUD while the Flashback replay mod is playing. That check is omitted.
+- **Chest swap.** Meteor calls its own `ChestSwap` module. The click sequence here is local.
+- **Movement event.** This port calls `EventMove.setMotion` where Meteor writes the movement vector, and assumes RusherHack applies that vector the same way. That was not confirmed in a running client.
+- **Physical key state.** Whether a movement key is held is read through RusherHack's `IMixinKeyMapping`, falling back to `KeyMapping.isDown()`.
 
 The original icon is at `src/main/resources/assets/volytrafly/icon.png`.

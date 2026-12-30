@@ -7,12 +7,10 @@
 
 package com.volytrafly.rusher.module;
 
+import com.volytrafly.rusher.flight.VolytraFly;
+import com.volytrafly.rusher.hud.AutonavRouteVisual;
 import com.volytrafly.rusher.hud.FutureSightVisual;
-import com.volytrafly.rusher.util.InventoryActions;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ItemStack;
+import com.volytrafly.rusher.hud.MappingVisual;
 import org.rusherhack.client.api.Globals;
 import org.rusherhack.client.api.events.client.EventUpdate;
 import org.rusherhack.client.api.events.player.EventMove;
@@ -24,37 +22,33 @@ import org.rusherhack.core.event.subscribe.Subscribe;
  * Listeners that must keep running after the module is toggled off.
  * Meteor subscribed these on the global event bus from {@code onDeactivate};
  * a toggled-off RusherHack module does not receive events, so they live here.
+ * The ground chest-swap and insta-drop logic itself is the ported FlightBase code.
  */
 public final class VolytraFlyRuntime implements Globals {
 	private final FutureSightVisual futureSight = new FutureSightVisual();
+	private final AutonavRouteVisual route = new AutonavRouteVisual();
+	private final MappingVisual mapping = new MappingVisual();
 
 	@Subscribe(stage = Stage.PRE)
 	private void onMove(EventMove event) {
-		VolytraFlyModule module = VolytraFlyModule.get();
-		if (module == null || module.isToggled() || !module.awaitGroundChestSwap) return;
-		LocalPlayer player = mc.player;
-		if (player == null || !player.onGround()) return;
-		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-		if (InventoryActions.hasGlider(chest)) InventoryActions.swapChest();
-		module.awaitGroundChestSwap = false;
+		VolytraFly module = VolytraFly.get();
+		if (module == null) return;
+		module.tickGroundListener();
 	}
 
 	@Subscribe(stage = Stage.POST)
 	private void onTick(EventUpdate event) {
-		VolytraFlyModule module = VolytraFlyModule.get();
+		VolytraFly module = VolytraFly.get();
 		futureSight.tick(module);
-		if (module == null || !module.instaDropActive) return;
-		LocalPlayer player = mc.player;
-		if (player != null && VolytraFlyModule.gliding(player) && player.connection != null) {
-			player.setDeltaMovement(0, 0, 0);
-			player.connection.send(new ServerboundMovePlayerPacket.StatusOnly(true, player.horizontalCollision));
-		} else if (module != null) {
-			module.instaDropActive = false;
-		}
+		mapping.tick(module);
+		if (module != null) module.tickInstaDropListener();
 	}
 
 	@Subscribe(stage = Stage.POST)
 	private void onRender3D(EventRender3D event) {
-		futureSight.render(event, VolytraFlyModule.get());
+		VolytraFly module = VolytraFly.get();
+		futureSight.render(event, module);
+		route.render(event, module);
+		mapping.render(event, module);
 	}
 }
