@@ -12,6 +12,12 @@ Version 0.1.1 of this plugin was a port of VolytraFly-Addon 0.1.1. Version 0.1.3
 - New visuals: Autonav progress bar HUD, Autonav route line, Mapping Mode chunk outlines and Exploration shading. The mode switches HUD now shows the ten 0.1.3 modes.
 - RusherHack has no button setting, so the Autonav "Go" button is also available as the command `*volytrafly go` (or `*volytrafly go <x> <z>`). The Go keybind is ported as well.
 
+## ClickGUI organisation (0.1.3.1)
+
+The plugin registers one module, `VolytraFly`. In 0.1.3 it was in RusherHack's built-in Movement category. It now has its own ClickGUI category, **VolytraFly**, registered with `ModuleCategory.getOrRegister("VolytraFly")`, the same call the Volytra Utils port uses for its "Volytra Utils" category. The five HUD elements (speedometer, fuel gauge, mode switches, assistant, Autonav progress) are still registered as HUD elements, not modules.
+
+Settings keep their keys, so saved configs and commands still work, but each one now has a readable display name in the ClickGUI (for example `maximum-horizontal-speed` shows as "Maximum Horizontal Speed"). They stay in the same 14 collapsible groups, in the same order: General, Mapping, Building Mode, Bypass Mode, Endless Elytra, Player Avoidance System, Landing, Inventory, Autopilot, Autohighway, Autonav, Overdrive, Visuals, Keybinds. No setting default or flight behaviour changed.
+
 ## What was ported
 
 One movement module, `VolytraFly`, registered from `com.volytrafly.rusher.VolytraFlyPlugin`, plus five HUD elements (speedometer, elytra fuel gauge, mode switches, the Volytra assistant, and Autonav progress) and one command. Future Sight, the Autonav route and the mapping visuals are drawn from the same plugin listener during 3D render. The original addon has no custom mixins; this plugin does not add any.
@@ -37,7 +43,7 @@ Java 21. From this directory:
 ./gradlew build
 ```
 
-The plugin jar is `build/libs/volytrafly-0.1.3.jar`.
+The plugin jar is `build/libs/volytrafly-0.1.3.1.jar`.
 
 ### Install
 
@@ -45,7 +51,7 @@ From the [rusherhack-plugins readme](https://github.com/RusherDevelopment/rusher
 
 1. Plugins only load in RusherHack developer mode. Add the JVM argument `-Drusherhack.enablePlugins=true` to the Minecraft launch.
 2. Create the folder `.minecraft/rusherhack/plugins/` if it does not exist.
-3. Put `volytrafly-0.1.3.jar` in that folder.
+3. Put `volytrafly-0.1.3.1.jar` in that folder.
 4. Start the game. Plugins load on startup. `*reload` reloads regular plugins.
 
 `./gradlew runPlugin` is the template's client launch task. It refuses to start until `lib/rusherhack-loader.jar` is present, and that loader is not part of this repository. The jar above was produced with `./gradlew build`. The client was not launched from here, so flight behaviour, packet timing and HUD drawing were not checked in-game.

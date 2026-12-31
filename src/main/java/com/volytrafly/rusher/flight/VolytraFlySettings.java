@@ -25,6 +25,9 @@ import java.awt.Color;
  * here every setting is listed in RusherHack's own settings screen.
  */
 abstract class VolytraFlySettings extends ToggleableModule {
+	/** Dedicated ClickGUI category, registered the same way the Volytra Utils port registers "Volytra Utils". */
+	static ModuleCategory CATEGORY = ModuleCategory.MOVEMENT;
+
 	protected final NullSetting sgGeneral = new NullSetting("General", "Speed curves, takeoff, and the limits applied to every mode");
 	protected final NullSetting sgMapping = new NullSetting("Mapping", "Pauses horizontal movement until nearby chunks finish loading");
 	protected final NullSetting sgBuilding = new NullSetting("Building Mode", "Eases speed down when blocks are nearby");
@@ -164,8 +167,14 @@ abstract class VolytraFlySettings extends ToggleableModule {
 	public final ColorSetting speedometerColor = new ColorSetting("primary-colour", "Main colour of VolytraFly's visuals", new Color(255, 128, 0, 255)).setVisibility(this::isVisualsOn);
 	public final ColorSetting greenColor = new ColorSetting("secondary-colour", "Secondary colour of VolytraFly's visuals", new Color(0, 255, 70, 255)).setVisibility(this::isVisualsOn);
 
+	/** Own ClickGUI category, registered the same way the Volytra Utils port registers "Volytra Utils". */
+	private static ModuleCategory category() {
+		if (CATEGORY == ModuleCategory.MOVEMENT) CATEGORY = ModuleCategory.getOrRegister("VolytraFly");
+		return CATEGORY;
+	}
+
 	protected VolytraFlySettings() {
-		super("VolytraFly", "Specifically designed to maximise elytrafly capabilities and speed on 6b6t", ModuleCategory.MOVEMENT);
+		super("VolytraFly", "Specifically designed to maximise elytrafly capabilities and speed on 6b6t", category());
 	}
 
 	protected boolean isVisualsOn() {
@@ -188,6 +197,107 @@ abstract class VolytraFlySettings extends ToggleableModule {
 		sgOverdrive.addSubSettings(overdrive);
 		sgVisuals.addSubSettings(autoArrangeHud, speedometer, speedometerScale, modeLights, fuelGauge, fuelGaugeScale, volytraAssistant, futureSight, autonavRoute, navProgress, mappingVisual, explorationVisual, crtOverlay, speedometerColor, greenColor);
 		sgKeybinds.addSubSettings(mappingModeKeybind, buildingModeKeybind, bypassModeKeybind, endlessElytraKeybind, playerAvoidanceKeybind, antiSlamKeybind, autoPilotKeybind, autohighwayKeybind, overdriveKeybind, autonavKeybind, autonavGoKeybind, cancelKeybind);
+		applyDisplayNames();
 		this.registerSettings(sgGeneral, sgMapping, sgBuilding, sgBypass, sgEndless, sgAvoidance, sgLanding, sgInventory, sgAutopilot, sgAutohighway, sgAutonav, sgOverdrive, sgVisuals, sgKeybinds);
+	}
+
+	/** Readable labels in the ClickGUI. Setting keys (used for saving and commands) are unchanged. */
+	private void applyDisplayNames() {
+		mappingModeKeybind.setDisplayName("Mapping Mode Key");
+		buildingModeKeybind.setDisplayName("Building Mode Key");
+		bypassModeKeybind.setDisplayName("Bypass Mode Key");
+		endlessElytraKeybind.setDisplayName("Endless Elytra Key");
+		playerAvoidanceKeybind.setDisplayName("Player Avoidance Key");
+		antiSlamKeybind.setDisplayName("Anti Slam Key");
+		autoPilotKeybind.setDisplayName("Autopilot Key");
+		autohighwayKeybind.setDisplayName("Autohighway Key");
+		overdriveKeybind.setDisplayName("Overdrive Key");
+		autonavKeybind.setDisplayName("Autonav Key");
+		autonavGoKeybind.setDisplayName("Autonav Go Key");
+		cancelKeybind.setDisplayName("Cancel Autonav Key");
+		mappingMode.setDisplayName("Mapping Mode");
+		mappingRenderRadius.setDisplayName("Render Radius");
+		exploration.setDisplayName("Exploration");
+		buildingMode.setDisplayName("Building Mode");
+		buildingModeDistance.setDisplayName("Distance");
+		buildingModeMinSpeed.setDisplayName("Minimum Speed");
+		schematicTargeting.setDisplayName("Schematic Targeting");
+		schematicShulkerSeek.setDisplayName("Shulker Seek");
+		bypassMode.setDisplayName("Bypass Mode");
+		endlessElytra.setDisplayName("Endless Elytra");
+		endlessOnlyWhenHovering.setDisplayName("Only When Hovering");
+		playerAvoidance.setDisplayName("Player Avoidance");
+		avoidanceRadius.setDisplayName("Player Radius");
+		avoidanceIgnoreFriends.setDisplayName("Ignore Friends");
+		predictiveAvoidance.setDisplayName("Predictive Avoidance");
+		avoidWitherSkulls.setDisplayName("Avoid Wither Skulls");
+		witherSkullRadius.setDisplayName("Wither Skull Radius");
+		avoidArrows.setDisplayName("Avoid Arrows");
+		arrowRadius.setDisplayName("Arrow Radius");
+		avoidBlocks.setDisplayName("Avoid Blocks");
+		blockAvoidanceRadius.setDisplayName("Block Radius");
+		avoidanceLateral.setDisplayName("Sidestep");
+		otherAvoidedEntities.setDisplayName("Other Entities");
+		otherEntitiesRadius.setDisplayName("Other Entities Radius");
+		antiSlam.setDisplayName("Anti Slam");
+		antiSlamDistance.setDisplayName("Start Distance");
+		antiSlamMinDistance.setDisplayName("Minimum Distance");
+		antiSlamMinSpeed.setDisplayName("Minimum Speed");
+		startSpeed.setDisplayName("Minimum Horizontal Speed");
+		horizontalSpeed.setDisplayName("Maximum Horizontal Speed");
+		accelerationPlateau.setDisplayName("Horizontal Acceleration Plateau");
+		accelerationStep.setDisplayName("Horizontal Acceleration Step");
+		verticalStartSpeed.setDisplayName("Minimum Vertical Speed");
+		verticalSpeed.setDisplayName("Maximum Vertical Speed");
+		verticalAccelerationPlateau.setDisplayName("Vertical Acceleration Plateau");
+		verticalAccelerationStep.setDisplayName("Vertical Acceleration Step");
+		fallMultiplier.setDisplayName("Fall Multiplier");
+		accelerateUpward.setDisplayName("Accelerate Upward");
+		autoTakeOff.setDisplayName("Auto Take Off");
+		stopInWater.setDisplayName("Stop In Water");
+		dontGoIntoUnloadedChunks.setDisplayName("No Unloaded Chunks");
+		noCrash.setDisplayName("No Crash");
+		crashLookAhead.setDisplayName("Crash Look Ahead");
+		instaDrop.setDisplayName("Insta Drop");
+		limitMaxHeight.setDisplayName("Limit Max Height");
+		maxHeight.setDisplayName("Max Height");
+		rubberbandSpeedCap.setDisplayName("Rubberband Speed Cap");
+		rubberbandSpeedCapThreshold.setDisplayName("Rubberband Speed Cap Threshold");
+		replace.setDisplayName("Elytra Replace");
+		replaceDurability.setDisplayName("Replace Durability");
+		chestSwap.setDisplayName("Chest Swap");
+		autoReplenish.setDisplayName("Replenish Fireworks");
+		replenishSlot.setDisplayName("Replenish Slot");
+		autoPilot.setDisplayName("Autopilot");
+		useFireworks.setDisplayName("Use Fireworks");
+		autoPilotFireworkDelay.setDisplayName("Firework Delay");
+		autoPilotMinimumHeight.setDisplayName("Minimum Height");
+		autohighway.setDisplayName("Autohighway");
+		highwayDirection.setDisplayName("Highway Direction");
+		overdrive.setDisplayName("Overdrive");
+		autonav.setDisplayName("Autonav");
+		navButton.setDisplayName("Click Button");
+		autonavCloseMap.setDisplayName("Close Map On Click");
+		avoidLava.setDisplayName("Avoid Lava");
+		avoidWater.setDisplayName("Avoid Water");
+		autonavArrivalRadius.setDisplayName("Arrival Radius");
+		prioritiseHighways.setDisplayName("Prioritise Highways");
+		gotoX.setDisplayName("X Coordinate");
+		gotoZ.setDisplayName("Z Coordinate");
+		autoArrangeHud.setDisplayName("Auto Arrange HUD");
+		speedometer.setDisplayName("Speedometer");
+		speedometerScale.setDisplayName("Speedometer Scale");
+		modeLights.setDisplayName("Switches");
+		fuelGauge.setDisplayName("Fuel Gauge");
+		fuelGaugeScale.setDisplayName("Fuel Gauge Scale");
+		volytraAssistant.setDisplayName("Volytra Assistant");
+		futureSight.setDisplayName("Future Sight");
+		autonavRoute.setDisplayName("Autonav Route");
+		navProgress.setDisplayName("Autonav Progress");
+		mappingVisual.setDisplayName("Mapping Mode Visual");
+		explorationVisual.setDisplayName("Exploration Visual");
+		crtOverlay.setDisplayName("CRT Overlay");
+		speedometerColor.setDisplayName("Primary Colour");
+		greenColor.setDisplayName("Secondary Colour");
 	}
 }
